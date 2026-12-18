@@ -1,0 +1,22 @@
+# Saídas de compilação
+bin/
+obj/
+out/
+*.pdb
+
+# Imagens de cartão e arquivos de teste (podem ter GB)
+*.img
+*.iso
+*.zip
+fz*.img
+fzout/
+fzcout/
+
+# Diversos
+mono_crash.*
+.vs/
+*.user
+*.suo
+diagnostico.txt
+__pycache__/
+*.pyc

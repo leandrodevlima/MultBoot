@@ -1,0 +1,300 @@
+MULTBOOT 1.22 (antigo Gravador SD Multi)
+Formatação, gravação e verificação de imagens em vários cartões ao mesmo tempo,
+leitura de cartões para arquivo .img, recuperação de arquivos e verificação de saúde de
+cartões e pendrives.
+
+REQUISITOS
+- Windows 10 ou 11 (usa o .NET Framework 4.8, que já vem no Windows).
+- Executar como administrador (o programa pede automaticamente).
+- Um leitor de cartão (ou pendrive) por slot. Para gravar vários ao mesmo tempo, prefira hubs
+  USB 3.0 com fonte própria ou portas USB diferentes: os cartões dividem a velocidade do hub.
+
+SLOTS: UM POR PORTA, SEM LIMITE
+- Cada leitor de cartão ou pendrive conectado vira um slot sozinho, em qualquer porta USB. Não
+  há limite de slots nem vínculo para fazer. A lista mostra só as portas com algo conectado.
+- O slot pertence à PORTA USB física (e à entrada do leitor, se ele tiver várias), e não ao
+  número do disco nem ao aparelho: leitor ou pendrive trocado na mesma porta continua no mesmo
+  slot. A porta é reconhecida tanto quando o dispositivo conecta em USB 3 quanto em USB 2 (o
+  Windows dá caminhos diferentes para cada caso; o programa unifica).
+- Cada porta recebe um número fixo na primeira vez em que aparece (o menor número livre), e o
+  número, o nome e a imagem do slot ficam salvos. Quando algo é conectado de novo naquela porta,
+  o slot volta com o mesmo número, mesmo que outras portas estejam vazias.
+- Clique no campo do leitor do slot para:
+  · "Renomear slot" (ex.: Hub A – porta 1);
+  · "Trocar número" (se o número já for de outra porta, as duas trocam);
+  · "Esquecer portas desconectadas": apaga da configuração as portas que estão sem nada agora
+    (útil quando um hub mudou de porta no PC); se forem usadas de novo, entram como novas.
+- Mudar um hub de porta no computador cria slots novos para ele, com novos números. Para manter
+  a numeração, deixe os hubs sempre nas mesmas portas do PC.
+
+USO NORMAL
+1. Em "Imagem padrão", clique para escolher a imagem (ou arraste o arquivo para o campo); ela é
+   aplicada a todos os slots. Para usar uma imagem diferente num slot, clique no campo de
+   imagem da linha ou arraste o arquivo sobre ele (botão direito: limpar).
+2. Etapas (todas ligadas por padrão):
+   1. Formatar: formatação rápida igual à do SD Card Formatter
+      (SDSC: FAT12/16, SDHC: FAT32, SDXC: exFAT), com o rótulo informado (padrão BOOT).
+      "Apagar tudo" (desligado por padrão; a escolha fica salva) faz a formatação completa,
+      como o "Overwrite format" do SD Card Formatter: antes de formatar, grava zeros no
+      dispositivo inteiro, do primeiro ao último setor, e confere por amostragem. O conteúdo
+      anterior não pode ser recuperado por nenhum programa no computador. Demora o tempo de
+      gravar a capacidade toda (ex.: 64 GB a 25 MB/s ≈ 45 min). Limite: áreas de reserva
+      internas da memória flash, que o controlador não deixa o computador acessar, não são
+      alcançadas por nenhum programa que grava pelo USB.
+      Aceita cartões e pendrives de qualquer tamanho (a formatação SD vai até 2 TB). Só
+      aparecem dispositivos removíveis: o disco do Windows e HDs/SSDs internos nunca.
+   2. Gravar imagem: grava o arquivo bit a bit a partir do setor 0, como o Win32 Disk Imager.
+   3. Verificar: relê o cartão na área da imagem e compara byte a byte com o arquivo.
+3. Cada slot é independente: o botão "Iniciar" da linha inicia aquele slot, mesmo com outros
+   trabalhando. "Iniciar todos" inicia todos os slots com cartão pronto. Os botões fazem as
+   etapas ligadas: com só "Formatar" ligado, apenas formatam. "Parar" / "Parar todos"
+   cancelam.
+4. Ao terminar, o slot fica verde (OK) ou vermelho (erro) e pede para remover o cartão. Ao
+   remover, volta para "Aguardando cartão". "Repetir" grava o mesmo cartão de novo.
+
+LER CARTÃO PARA ARQUIVO .IMG
+- Clique no campo do leitor do slot e escolha "Ler cartão para arquivo .img…". O cartão é
+  apenas lido; nada é gravado nele. Vários slots podem ler e gravar ao mesmo tempo.
+- Alcance da leitura:
+  · Só até o fim das partições (recomendado): igual ao "Read Only Allocated Partitions" do
+    Win32 Disk Imager. A imagem fica menor e grava de volta em cartões do mesmo tamanho ou
+    maiores. Vale para tabelas MBR (inclusive partições lógicas) e GPT; na GPT, a cópia de
+    segurança da tabela, que fica no fim do cartão, não entra (igual ao Win32 Disk Imager).
+  · Cartão inteiro: cópia exata do cartão todo. Grava de volta só em cartões com pelo menos
+    o mesmo tamanho. É a única opção quando o cartão não tem tabela de partições.
+- "Verificar depois de ler" (ligado por padrão) relê o cartão e compara byte a byte com o
+  arquivo. Se não conferir, o arquivo é apagado e o slot mostra o erro: leia de novo e, se
+  repetir, troque o leitor ou o cartão.
+- "Salvar arquivo .sha256 junto da imagem" (desligado por padrão; a escolha fica salva) grava ao
+  lado da imagem o SHA-256 dela, no formato do sha256sum, para conferir a imagem depois (cópia
+  para outro PC, sincronização do OneDrive). No Windows: Get-FileHash arquivo.img -Algorithm SHA256.
+  Ligado ou desligado, a verificação é a mesma, e o SHA-256 de cada leitura fica no registro do dia.
+- O arquivo é gravado primeiro como .parcial e só ganha o nome final quando a leitura termina:
+  cancelar ou dar erro no meio não deixa uma imagem incompleta. Cancelar durante a verificação
+  mantém a imagem (lida inteira), mas avisa que ela não foi conferida.
+- O programa recusa salvar dentro do próprio cartão (a conferência é feita antes de criar
+  qualquer pasta, então nada é gravado no cartão), avisa se faltar espaço e recusa imagens
+  acima de 4 GB em unidades FAT32. A pasta usada fica salva para a próxima leitura (padrão:
+  Documentos\Imagens lidas).
+- Depois da leitura, o slot fica verde com o nome do arquivo; o botão "Iniciar" continua
+  disponível. Leituras não entram no contador de gravados do dia.
+
+SEGURANÇA: O CARTÃO GRAVADO É O CARTÃO CONFIRMADO
+- Ao clicar em Iniciar (ou Iniciar todos), antes de mostrar a confirmação, o programa guarda a
+  identidade de cada cartão: porta, número do disco, tamanho, leitor, contador de troca de
+  mídia do leitor (quando o leitor informa) e o SHA-256 do primeiro 1 MB do cartão.
+- Depois de "Apagar e gravar", cada slot só começa se o cartão ainda for o mesmo. A última
+  conferência, incluindo o SHA-256 do início do cartão, é feita imediatamente antes de travar a
+  unidade. Ela funciona mesmo com leitores que não têm número de série.
+- Se o cartão foi trocado com a janela aberta, o slot fica vermelho com "Cartão trocado após
+  confirmar · nada foi gravado" e o motivo vai para o registro. Os outros slots seguem normais.
+- No modo bancada, se o cartão for trocado durante a contagem, a contagem recomeça para o
+  cartão novo.
+- Limite: dois cartões com o primeiro 1 MB idêntico (por exemplo, dois cartões com a mesma
+  imagem), num leitor que não informa o contador de troca, não são distinguíveis.
+
+MODO BANCADA
+- Ligue a chave "Modo bancada". Depois da confirmação, cada cartão INSERIDO num leitor e cada
+  leitor ou pendrive CONECTADO com cartão, em qualquer porta (inclusive numa porta nova), é
+  apagado e gravado sozinho, após uma contagem (o botão "Cancelar" do slot interrompe a
+  contagem).
+- O tempo da contagem é escolhido na confirmação: "Ativar · 3 s", "Ativar · 5 s" ou
+  "Ativar · 10 s". A escolha fica salva e vem destacada na próxima vez.
+- Cartões e pendrives que já estavam conectados quando o modo foi ligado (ou quando o programa
+  foi aberto) não são gravados sozinhos.
+- Um cartão só é gravado de novo depois de ser removido e inserido outra vez.
+- No modo bancada só grava sozinho dispositivo de até 128 GB. Maior que isso (ex.: HD ou SSD
+  externo conectado por engano) aparece no slot, mas só grava clicando em "Iniciar".
+- Se um slot der erro (gravação, verificação ou cartão que não pôde ser lido), ele fica
+  vermelho e BLOQUEADO: não grava sozinho nem quando o cartão é removido e inserido de novo
+  (alguns leitores reiniciam sozinhos depois de um erro e pareceriam um cartão novo). O erro
+  continua visível no slot. Clique em "Liberar" no slot para ele voltar ao automático; se já
+  houver um cartão novo no leitor, a contagem começa na hora. Cancelar pelo botão do slot não
+  bloqueia. Desligar o modo bancada desfaz os bloqueios.
+- Um disco nunca é usado por dois slots ao mesmo tempo: se o mesmo cartão aparecer em outro
+  slot enquanto um trabalho está em andamento, esse outro slot não grava sozinho.
+- Quando um leitor acaba de ser conectado, o Windows às vezes demora a informar a porta USB.
+  O programa espera essa informação (até 5 segundos) em vez de criar um slot provisório.
+- O cabeçalho mostra "MODO BANCADA ATIVO" e o contador do dia (gravados e falhas).
+
+ERROS: CAUSA PROVÁVEL E O QUE FAZER
+O slot mostra a etapa e a causa (ex.: "Erro na verificação: Memória com defeito"). O registro
+do dia traz a mensagem completa do Windows, com o código, e a ação recomendada.
+- Queda geral do USB: dois ou mais slots perderam o leitor (ou ele travou) em até 15 segundos.
+  O hub ou a alimentação USB não aguentou a carga; não é defeito dos cartões. Grave menos slots
+  de uma vez ou use hub com fonte própria. O registro mostra "QUEDA GERAL DO USB" e os slots.
+- Leitor desconectou (códigos 433, 1167, 55): só aquele leitor/pendrive sumiu. Mau contato,
+  porta ou leitor reiniciou. Se repetir na mesma porta, troque o leitor ou a porta.
+- Dispositivo travou (121, 31): o cartão/pendrive parou de responder. Se travar de novo em
+  outro leitor, a memória está com defeito ou é falsificada: descarte.
+- Erro de comunicação (1117, 483): teste em outro leitor. Se o erro acompanhar o cartão,
+  descarte-o; se ficar na porta, troque o leitor.
+- Memória com defeito (23, 25, 27, 29, 30): bloco defeituoso no cartão/pendrive. Descarte.
+- Dados não conferem: o que foi relido é diferente da imagem (a posição em GB aparece no
+  registro). Memória com defeito ou capacidade falsa: descarte.
+- Somente leitura (19): trava do adaptador SD ligada ou pendrive em modo somente leitura
+  (memória gasta; o próprio pendrive bloqueia a escrita): descarte o pendrive.
+- Windows bloqueou a gravação (5 ao gravar): a unidade foi remontada ou está em uso (Explorer,
+  antivírus). Feche o que usa o cartão e grave de novo.
+- Unidade em uso: o programa não conseguiu travar ou desmontar o cartão; nada foi gravado.
+- Cartão ilegível (não iniciado): o cartão não pôde ser lido nem para identificá-lo. É típico de
+  pendrive corrompido; nada foi gravado.
+- Também: cartão trocado ou removido, cartão não pronto (mal encaixado), cartão pequeno demais
+  e problema no arquivo de imagem.
+
+SEGURANÇA
+- Só aparecem leitores de cartão e dispositivos USB removíveis (pendrives incluídos). Discos
+  internos, HDs/SSDs USB, o disco do Windows, o disco do programa e o disco onde estão as
+  imagens nunca são listados. Atenção: um pendrive pessoal conectado também vira um slot e
+  entra no "Iniciar todos"; confira a lista de confirmação antes de gravar.
+- Antes de gravar, o programa trava e desmonta as unidades do cartão e confere se o cartão
+  ainda é o mesmo. Cartão com a trava de proteção ativada é recusado.
+- Se o Windows não deixar abrir, travar ou desmontar alguma unidade do cartão (normalmente
+  porque uma janela ou programa está usando o cartão), o slot para com erro antes de gravar o
+  primeiro byte e o cartão fica intacto. Feche o que estiver usando o cartão e grave de novo.
+- Imagem maior que o cartão: se o excedente só tiver zeros, grava até o fim do cartão (o Win32
+  Disk Imager oferece o mesmo corte); se tiver dados, recusa antes de apagar o cartão.
+- Cancelar ou remover o cartão no meio deixa o cartão incompleto: grave de novo.
+- Após gravar uma imagem com partições Linux, o Windows pode perguntar se deseja formatar uma
+  unidade do cartão. Clique em Cancelar (o mesmo acontece com o Win32 Disk Imager).
+
+RECUPERAR ARQUIVOS
+- Clique em "Recuperar arquivos" (barra de botões). A janela lista os cartões presentes, exceto
+  os que estão sendo gravados naquele momento. Ela pode ser minimizada (fica na barra de tarefas);
+  as gravações em andamento continuam, mas os botões da janela principal só voltam a responder
+  quando a janela de recuperação é fechada. A lista se atualiza sozinha: ao retirar o cartão e
+  colocar outro, o novo passa a ser o escolhido (a não ser que haja arquivos encontrados e ainda
+  não salvos de um cartão que continua conectado). O mesmo vale na janela "Verificar saúde",
+  quando nenhum teste está rodando. Se o modo bancada estiver ligado, ele é desligado
+  antes (com ele ativo, um cartão inserido para recuperação seria apagado e gravado).
+- O cartão é apenas lido; nada é gravado nele. Os arquivos recuperados vão para a pasta
+  escolhida em "Salvar em", que precisa estar em outra unidade (o programa recusa salvar no
+  próprio cartão e confere isso antes de criar qualquer pasta). Não grave nada no cartão
+  antes de recuperar: cada gravação nova pode ocupar o espaço dos arquivos perdidos.
+- Tipos: Logs e textos (txt, log, csv, json), Fotos e vídeos (jpg, png, mp4, mov, avi),
+  Documentos (pdf, docx, xlsx, pptx) e Compactados (zip, gz, tar, tar.gz).
+
+  Procurar apagados (arquivos apagados de um cartão FAT12, FAT16, FAT32 ou exFAT)
+  - Lê o sistema de arquivos e lista os arquivos apagados com nome, pasta e data, inclusive os
+    que estavam dentro de pastas apagadas. "Outros" inclui apagados de qualquer outra extensão.
+  - "Listar também os arquivos existentes" serve para copiar arquivos de um cartão que o
+    Windows não consegue abrir.
+  - Se a tabela de partições estiver danificada, o programa procura o sistema de arquivos no
+    início do cartão; se o setor de boot estiver danificado, usa a cópia de segurança dele.
+  - Situação de cada arquivo:
+    · Bom (conteúdo conferido): a área está livre e o conteúdo confere com o formato do arquivo.
+    · Bom (área livre): a área está livre; o formato não tem conferência (ex.: tipos "Outros").
+    · Duvidoso: a área está livre, mas o conteúdo não confere; o arquivo provavelmente estava
+      fragmentado (gravado em partes separadas) e sai incompleto ou misturado.
+    · Parcialmente sobrescrito / Sobrescrito: parte ou toda a área já foi usada por outro arquivo.
+  - Arquivos com nome curto (até 8 letras, sem nome longo) perdem a primeira letra quando são
+    apagados no FAT; ela aparece como "_" (ex.: EVENTOS.LOG aparece como _VENTOS.LOG).
+    Os nomes longos são recuperados inteiros.
+
+  Varredura completa (cartão formatado ou corrompido)
+  - Lê o cartão inteiro procurando o início e o fim de cada arquivo pelo formato, sem depender
+    do sistema de arquivos. Demora o tempo de ler o cartão todo (a janela mostra o tempo que
+    falta). "Parar" interrompe e mantém o que já foi encontrado.
+  - Os nomes e pastas originais não existem mais nesse caso: os arquivos recebem o nome
+    f<setor>.<tipo> (o setor onde começam no cartão). Arquivos .gz que guardam o nome original
+    o trazem no nome e na observação.
+  - Arquivos gravados em partes separadas (fragmentados) não são recuperados por varredura.
+  - Cartão ou pendrive com defeito não interrompe a busca: um trecho que não pode ser lido
+    (erro de dados, como o código 23) fica com zeros e a leitura continua; erros seguidos
+    fazem a leitura pular trechos cada vez maiores (até 256 MB), conferindo rapidamente se o
+    defeito acabou. Se o dispositivo desconectar, o programa espera até 45 s ele voltar (mesmo
+    com outro número de disco) e continua. Depois de 3 travamentos seguidos (ex.: código 121),
+    o restante não é lido. O resumo diz quanto ficou sem ler, e os arquivos que passam por
+    esses trechos saem como PARCIAL. O mesmo vale para "Procurar apagados" e para salvar.
+    Dentro de um trecho com erro, a leitura é refeita de 4 KB em 4 KB: só os 4 KB com defeito
+    ficam com zeros. Um arquivo que passa por um trecho ilegível nunca aparece como "Bom": ele
+    vem como "Provável: passa por trecho ilegível" (desmarcado), com os setores na observação.
+  - Textos (txt, log, csv, json) não têm marca de fim: a varredura pega o trecho contínuo de
+    texto; dois textos gravados lado a lado podem sair juntos num só arquivo.
+  - A formatação deste programa e a "Quick format" do SD Card Formatter não apagam os dados dos
+    arquivos, então a varredura os encontra. A "Overwrite format" do SD Card Formatter apaga
+    tudo e impede a recuperação. A gravação de uma imagem .img sobrescreve a área ocupada pela
+    imagem: só o que estava depois dela pode ser recuperado.
+
+  Resultado
+  - O resumo da busca separa os arquivos bons (situação conferida), os prováveis e os com
+    problema. "Provável" é o que não dá para conferir se está inteiro: textos (não têm marca de
+    fim), PDF cortado no último %%EOF e apagados sem a FAT/bitmap legível. Num cartão com
+    sistema Linux, a varredura acha milhares de trechos de texto prováveis.
+  - Marque os arquivos e clique em "Recuperar marcados". Por padrão vêm marcados só os bons
+    (apagados e da varredura); os prováveis vêm desmarcados. "Marcar só os bons" marca os bons,
+    inclusive os existentes; "Marcar todos" inclui os prováveis.
+    Cada recuperação cria a pasta Recuperacao_<data_hora>, com as subpastas
+    Apagados\<pasta original>, Existentes\<pasta original> e Varredura\<tipo>, e o
+    relatorio.csv (abre no Excel) com a origem, a situação, o setor inicial e o SHA-256 de cada
+    arquivo salvo.
+  - Arquivos "Provável" ou "Duvidoso" podem estar incompletos: abra-os para conferir.
+  - Arquivo que não pôde ser copiado inteiro (por exemplo, quando os dados passam do fim do
+    cartão ou o início dele é inválido) é salvo com o que existe e com "(PARCIAL)" no nome
+    (ex.: foto (PARCIAL).jpg). No relatório, a situação mostra "PARCIAL: X de Y bytes" e o
+    SHA-256 é o do arquivo salvo. O resumo no fim separa completos, PARCIAL e erros.
+  - No relatório, um nome que comece com = + - ou @ aparece com um apóstrofo na frente, para o
+    Excel mostrar como texto em vez de executar como fórmula.
+
+VERIFICAR SAÚDE (na janela "Recuperar arquivos")
+Escolha o cartão ou pendrive e clique em "Verificar saúde". Há quatro testes; o resultado aparece
+num mapa de 576 quadros (do início ao fim do dispositivo), com o veredito (SAUDÁVEL, ATENÇÃO,
+COM DEFEITO ou FALSIFICADO). Cada teste salva um relatório saude_<data_hora>.txt na pasta de
+registros e uma linha no registro do dia.
+A janela pode ser redimensionada e maximizada, e abre sempre dentro da área útil da tela (sem
+passar por baixo da barra de tarefas). Os botões ficam sempre visíveis embaixo; se a tela for
+baixa, o restante do conteúdo rola.
+- Teste rápido de capacidade (cerca de 1 minuto; preserva os dados). Como o ValiDrive: grava e
+  confere 576 posições de 64 KB espalhadas pela capacidade informada (metade numa grade em
+  potência de 2, onde os falsificados "dão a volta", e metade distribuída até o fim). Detecta
+  pendrive/cartão falsificado (memória menor que a informada) e estima a memória real.
+  Antes de gravar, o conteúdo das posições é copiado para o computador; ao final ele é
+  devolvido e conferido, mesmo se o teste for interrompido. Em dispositivo com defeito a
+  devolução pode falhar em alguma posição: o relatório avisa e a cópia fica guardada em
+  %LOCALAPPDATA%\GravadorSDMulti\saude. Se há arquivos para recuperar, recupere antes.
+  Erro de leitura passageiro é lido de novo antes de contar como defeito. Se o conteúdo que já
+  estava numa posição tem setores ilegíveis (comum depois de uma gravação interrompida por
+  queda do USB ou da energia), o que ainda pode ser lido é guardado setor por setor e a
+  posição é testada assim mesmo: se ela regrava e lê certo, fica laranja ("dado antigo
+  ilegível") e o resultado é ATENÇÃO, não COM DEFEITO; os setores que já estavam perdidos
+  voltam como zeros. Se continua ilegível depois de regravada, é defeito da memória.
+- Teste de capacidade real (1 a 5 minutos; preserva os dados). No modelo do f3probe (pacote
+  F3): grava blocos de 64 KB que se identificam sozinhos (posição + código da sessão), um no
+  meio de cada quadro do mapa e outros numa grade em potência de 2, esvazia o cache do
+  dispositivo gravando até 128 MB no começo e, com a chave "Pedir para retirar e recolocar"
+  (ligada por padrão), pede para RETIRAR e RECOLOCAR o dispositivo antes de conferir: sem
+  energia, nenhum cache interno sobrevive para responder no lugar da memória. Uma segunda
+  rodada refina a fronteira entre o último bloco certo e o primeiro errado. No final mostra a
+  CAPACIDADE REAL, com precisão de 64 KB, e o tipo de falsificação: "o que passa do limite é
+  perdido" (limbo, o mais comum) ou "o endereço dá a volta" (gravar depois do limite apaga o
+  começo). Pode recolocar na mesma porta ou em outra: o programa reconhece o mesmo dispositivo
+  pelo número de série e tamanho. "Pular esta etapa" confere sem retirar (resultado menos
+  seguro em falsificado com cache grande). Tudo o que é sobrescrito é copiado antes para
+  %LOCALAPPDATA%\GravadorSDMulti\saude e devolvido no fim, também se clicar em Parar; com o
+  dispositivo fora, o programa espera ele voltar (até 5 min) para devolver.
+- Varredura de leitura (não grava nada). Lê o dispositivo inteiro: velocidade média, mínima e
+  máxima, trechos lentos (memória desgastada), trechos ilegíveis e se ele trava ou desconecta.
+- Teste completo (APAGA TODO O DISPOSITIVO; pede duas confirmações). Como o H2testw e o F3:
+  grava o dispositivo inteiro com dados únicos por setor e confere tudo. Mostra quantos GB
+  guardam dados de verdade, setores com defeito, endereços repetidos e as velocidades de
+  gravação e leitura. Por padrão formata (rótulo BOOT) ao final.
+- Os testes que gravam travam a unidade antes, como na gravação de imagens, e recusam o disco
+  do Windows, do programa e das imagens.
+- Limite: a ferramenta mede o comportamento da memória pelo USB; ela não lê o chip nem o
+  controlador por dentro. Cartão ou pendrive falsificado ou com defeito deve ser descartado,
+  mesmo que pareça funcionar numa parte da capacidade.
+
+COMPARAR FORMATAÇÃO
+A formatação deste programa foi conferida byte a byte com cartões formatados pelo SD Card
+Formatter (SDHC/FAT32 e SDXC/exFAT): as estruturas criadas são idênticas, exceto o número de
+série e a assinatura do disco, que são aleatórios nos dois programas. No exFAT, a sobra da área
+da FAT que fica sem uso é zerada por este programa, enquanto o SD Card Formatter deixa ali o
+conteúdo antigo do cartão; essa área não é lida pelo sistema de arquivos. Para repetir a conferência:
+formate um cartão no SD Card Formatter e rode COMPARAR_FORMATACAO.bat (somente leitura).
+
+DIAGNÓSTICO DOS LEITORES
+DIAGNOSTICO_LEITORES.bat abre o programa só para listar os discos e leitores que o Windows
+mostra (somente leitura, nada é gravado) e salva o resultado em diagnostico.txt, nesta pasta.
+
+Registros e configurações: %LOCALAPPDATA%\GravadorSDMulti (o nome da pasta foi mantido para
+não perder a configuração, a numeração dos slots e os registros das versões anteriores).
