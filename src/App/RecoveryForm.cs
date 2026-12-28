@@ -66,6 +66,7 @@ namespace GravadorSD.App
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = true;
             ShowInTaskbar = true;   // minimizada, a janela fica na barra de tarefas para voltar
+            Theme.ApplyIcon(this);
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Padding = new Padding(22, 16, 22, 18), BackColor = Theme.Bg };
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));

@@ -89,6 +89,7 @@ src/Core/Recovery/   recuperação de arquivos (FAT/exFAT e varredura por assina
 src/App/             interface WinForms
 tests/               testes automáticos
 tools/recotest/      ferramentas de teste da recuperação (fuzzing com imagens FAT)
+tools/icon/          gera o ícone do programa (src/App/MultBoot.ico)
 extras/              .bat de apoio e pasta do modo simulação
 ```
 

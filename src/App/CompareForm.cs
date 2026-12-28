@@ -46,6 +46,7 @@ namespace GravadorSD.App
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = false;
             ShowInTaskbar = false;
+            Theme.ApplyIcon(this);
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(22, 16, 22, 20), BackColor = Theme.Bg };
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 74));

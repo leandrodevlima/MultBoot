@@ -12,6 +12,35 @@ namespace GravadorSD.App
     /// <summary>Paleta e utilitários do tema escuro.</summary>
     internal static class Theme
     {
+        private static Icon _appIcon;
+        private static bool _appIconTried;
+
+        /// <summary>Ícone do programa (o mesmo gravado no .exe), lido do recurso embutido.</summary>
+        public static Icon AppIcon
+        {
+            get
+            {
+                if (!_appIconTried)
+                {
+                    _appIconTried = true;
+                    try
+                    {
+                        using (var s = typeof(Theme).Assembly.GetManifestResourceStream("GravadorSD.MultBootWindow.ico"))
+                            if (s != null) _appIcon = new Icon(s);
+                    }
+                    catch { _appIcon = null; }
+                }
+                return _appIcon;
+            }
+        }
+
+        /// <summary>Põe o ícone do programa na janela (barra de título, barra de tarefas e Alt+Tab).</summary>
+        public static void ApplyIcon(Form f)
+        {
+            var ic = AppIcon;
+            if (ic != null) f.Icon = ic;
+        }
+
         public static readonly Color Bg = Hex(0x15171C);
         public static readonly Color Surface = Hex(0x1F2229);
         public static readonly Color Surface2 = Hex(0x2A2E37);
@@ -532,6 +561,7 @@ namespace GravadorSD.App
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
             ShowInTaskbar = false;
+            Theme.ApplyIcon(this);
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(440, 190);
             Controls.Add(new Label { Text = title, Font = Theme.F(12.5f, FontStyle.Bold), ForeColor = Theme.Text, AutoSize = true, Location = new Point(24, 18), BackColor = Theme.Bg });
@@ -589,6 +619,7 @@ namespace GravadorSD.App
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
             ShowInTaskbar = false;
+            Theme.ApplyIcon(this);
             StartPosition = FormStartPosition.CenterParent;
 
             int width = 520;

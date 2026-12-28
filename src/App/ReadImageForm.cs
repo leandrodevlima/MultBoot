@@ -38,6 +38,7 @@ namespace GravadorSD.App
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
             ShowInTaskbar = false;
+            Theme.ApplyIcon(this);
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(640, 530);
 

@@ -1,4 +1,4 @@
-MULTBOOT 1.22 (antigo Gravador SD Multi)
+MULTBOOT 1.23 (antigo Gravador SD Multi)
 Formatação, gravação e verificação de imagens em vários cartões ao mesmo tempo,
 leitura de cartões para arquivo .img, recuperação de arquivos e verificação de saúde de
 cartões e pendrives.

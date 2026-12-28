@@ -8,6 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ApplicationManifest>src\App\app.manifest</ApplicationManifest>
+    <ApplicationIcon>src\App\MultBoot.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Optimize>true</Optimize>
     <Nullable>disable</Nullable>
@@ -17,6 +18,9 @@
     <Compile Include="src\Core\*.cs" />
     <Compile Include="src\Core\Recovery\*.cs" />
     <Compile Include="src\App\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="src\App\MultBootWindow.ico" LogicalName="GravadorSD.MultBootWindow.ico" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />

@@ -9,7 +9,7 @@ namespace GravadorSD.App
     internal static class Program
     {
         public const string AppName = "MultBoot";
-        public const string Version = "1.22";
+        public const string Version = "1.23";
 
         [STAThread]
         private static int Main(string[] args)

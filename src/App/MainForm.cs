@@ -134,6 +134,7 @@ namespace GravadorSD.App
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             Text = Program.AppName + " " + Program.Version + (sim ? "  [SIMULAÇÃO]" : "");
+            Theme.ApplyIcon(this);
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.F(9.5f);

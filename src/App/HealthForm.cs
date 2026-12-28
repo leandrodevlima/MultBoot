@@ -62,6 +62,7 @@ namespace GravadorSD.App
             MaximizeBox = true;
             MinimizeBox = true;
             ShowInTaskbar = true;
+            Theme.ApplyIcon(this);
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(820, 690);
 

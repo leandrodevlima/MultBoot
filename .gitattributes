@@ -10,3 +10,4 @@
 LEIA-ME.txt text eol=crlf
 *.png binary
 *.exe binary
+*.ico binary
